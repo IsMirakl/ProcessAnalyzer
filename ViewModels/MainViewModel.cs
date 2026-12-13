@@ -2,16 +2,20 @@ using System.Collections.ObjectModel;
 using System.Diagnostics;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using ProcessAnalyzer.Interfaces;
 using ProcessAnalyzer.Models;
+using ProcessAnalyzer.Services;
 
 namespace ProcessAnalyzer.ViewModels;
 
 public partial class MainViewModel : ObservableObject
 {
     public ObservableCollection<ProcessInfo> Processes { get; } = new();
+    private readonly IDialogInterface _dialogs;
 
-    public MainViewModel()
+    public MainViewModel(IDialogInterface dialogs)
     {
+        _dialogs = dialogs;
         LoadProcesses();
     }
 
@@ -55,6 +59,40 @@ public partial class MainViewModel : ObservableObject
         catch
         {
             return null;
+        }
+    }
+
+    [ObservableProperty]
+    private ProcessInfo? _selectedProcess;
+    [RelayCommand]
+    private void KillProcess(ProcessInfo? info)
+
+    {
+
+        if (info is null) return;
+
+        if (!_dialogs.Confirm($"Завершить «{info.Name}» (PID {info.Id})?", "Подтверждение"))
+
+            return;
+
+        try
+        {
+            using var processItem = Process.GetProcessById(info.Id);
+
+            if (processItem.ProcessName != info.Name) return;
+
+            processItem.Kill();
+            processItem.WaitForExit(2000);
+
+            Processes.Remove(info);
+        }
+        catch (ArgumentException)
+        {
+            Processes.Remove(info);
+        }
+        catch (Exception ex) when (ex is InvalidOperationException or System.ComponentModel.Win32Exception)
+        {
+            _dialogs.ShowError($"Не удалось завершить процесс: {ex.Message}", "Ошибка");
         }
     }
 

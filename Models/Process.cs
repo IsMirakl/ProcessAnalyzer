@@ -7,7 +7,6 @@ public class ProcessInfo : INotifyPropertyChanged
 {
     private string _name = "";
     private double _cpu;
-    private int _pid;
 
     public ProcessInfo(int id, string name, long? memoryBytes, string? companyName)
     {
@@ -31,12 +30,6 @@ public class ProcessInfo : INotifyPropertyChanged
     {
         get => _cpu;
         set { _cpu = value; OnPropertyChanged(); }
-    }
-
-    public int Pid
-    {
-        get => _pid;
-        set { _pid = value; OnPropertyChanged(); }
     }
 
     public event PropertyChangedEventHandler? PropertyChanged;

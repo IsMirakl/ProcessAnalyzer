@@ -10,9 +10,6 @@
         mc:Ignorable="d"
         Title="ProcessAnalyzer" Height="450" Width="800"
 >
-    <Window.DataContext>
-        <vm:MainViewModel />
-    </Window.DataContext>
 
     <Window.Resources>
         <conv:BoolToFontWeightConverter x:Key="BoolToFontWeight"/>
@@ -23,17 +20,14 @@
             <Setter.Value>
                 <ControlTemplate TargetType="ListViewItem">
                     <Border x:Name="Bd" Background="{TemplateBinding Background}">
-                        <!-- GridViewRowPresenter нужен, чтобы колонки GridView отображались -->
                         <GridViewRowPresenter 
                             Columns="{Binding View.Columns, RelativeSource={RelativeSource AncestorType=ListView}}"
                             Content="{TemplateBinding Content}"/>
                     </Border>
                     <ControlTemplate.Triggers>
-                        <!-- Цвет при наведении -->
                         <Trigger Property="IsMouseOver" Value="True">
                             <Setter TargetName="Bd" Property="Background" Value="#2A3330"/>
                         </Trigger>
-                        <!-- Цвет при выделении (опционально) -->
                         <Trigger Property="IsSelected" Value="True">
                             <Setter TargetName="Bd" Property="Background" Value="#1E4D3A"/>
                             <Setter Property="Foreground" Value="White"/>
@@ -68,16 +62,23 @@
         </Menu>
 
 
-         <Grid Background="#121614">            
+         <Grid Background="#121614">           
             
            <ListView ItemsSource="{Binding Processes}"
                   Background="Transparent"
                   ItemContainerStyle="{StaticResource HoverListViewItemStyle}"
+                  SelectedItem="{Binding SelectedProcess}"
                   Foreground="#E0E0E0"
                   BorderThickness="0">
+        <ListView.ContextMenu>
+        <ContextMenu DataContext="{Binding PlacementTarget.DataContext,
+                                    RelativeSource={RelativeSource Self}}">
+            <MenuItem Header="Снять задачу" Command="{Binding KillProcessCommand}" CommandParameter="{Binding SelectedProcess}"/>
+        </ContextMenu>
+    </ListView.ContextMenu> 
             <ListView.View>
                 <GridView>
-                    <GridViewColumn Header="ID"
+                    <GridViewColumn Header="PID"
                                     DisplayMemberBinding="{Binding Id}"
                                     Width="80"/>
                     <GridViewColumn Header="Name"
@@ -89,9 +90,10 @@
                     <GridViewColumn Header="Company"
                                     DisplayMemberBinding="{Binding CompanyName}"
                                     Width="200"/>
-                </GridView>
+                </GridView>                
             </ListView.View>
         </ListView>
+
         </Grid>
     </DockPanel>
 </Window>
